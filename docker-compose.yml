@@ -1,0 +1,96 @@
+# MailLedger - self-hosted expense tracker.
+#   make secrets && cp .env.example .env   (then edit .env)
+#   docker compose up -d --build
+# Oracle Cloud Always Free (2 OCPU / 12 GB ARM): add  -f deploy/oci/docker-compose.oci.yml  (see `make up-oci`)
+name: mailledger
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  image: mailledger-backend:local
+  env_file: .env
+  environment:
+    MAILLEDGER__DATABASE__URL: postgresql+psycopg://${POSTGRES_USER:-mailledger}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-mailledger}
+    MAILLEDGER__SECURITY__FERNET_KEYS_FILE: /run/secrets/fernet_keys
+    MAILLEDGER__SECURITY__JWT_SECRET_FILE: /run/secrets/jwt_secret
+    MAILLEDGER__LLM__BASE_URL: http://ollama:11434/v1
+  secrets: [fernet_keys, jwt_secret]
+  volumes:
+    - ./config:/app/config:ro          # edit config/settings.yaml without rebuilding
+    - models:/data/models              # embedding model cache
+  depends_on:
+    postgres: { condition: service_healthy }
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mailledger}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-mailledger}
+      TZ: ${TZ:-Asia/Kolkata}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:${OLLAMA_VERSION:-0.9.0}
+    environment:
+      OLLAMA_KEEP_ALIVE: "-1"           # keep the model in RAM (fast replies; keeps an OCI instance non-idle)
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes: [ollama:/root/.ollama]
+    restart: unless-stopped
+
+  ollama-pull:                          # one-shot: downloads the configured model on first start
+    image: ollama/ollama:${OLLAMA_VERSION:-0.9.0}
+    environment: { OLLAMA_HOST: "ollama:11434" }
+    entrypoint: ["sh", "-c", "sleep 3 && ollama pull ${LLM_MODEL:-qwen3:1.7b}"]
+    depends_on: [ollama]
+    restart: "no"
+
+  api:
+    <<: *app
+    command: ["api"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 15s
+      retries: 10
+
+  worker:
+    <<: *app
+    command: ["worker"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      api: { condition: service_healthy }   # the api container runs the migrations
+
+  caddy:
+    build: ./frontend
+    image: mailledger-web:local
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+    restart: unless-stopped
+
+secrets:
+  fernet_keys: { file: ./secrets/fernet_keys }
+  jwt_secret: { file: ./secrets/jwt_secret }
+
+volumes:
+  pgdata:
+  ollama:
+  models:
+  caddy_data:
+  caddy_config:

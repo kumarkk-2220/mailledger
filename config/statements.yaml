@@ -1,0 +1,95 @@
+# Bank / card statement import (PDF, CSV, XLS, XLSX) - everything the reader needs to understand a statement.
+# Nothing here is bank-specific code: add a column name, date format or narration rule and it applies to every file.
+# Matching is case-insensitive and ignores punctuation ("Chq./Ref.No." == "chq ref no").
+
+# Header synonyms per field. The longest synonym that appears in a header cell wins
+# ("Value Date" -> value_date, not date).
+columns:
+  date:        [transaction date, txn date, tran date, trans date, txn dt, posting date, post date, date]
+  value_date:  [value date, value dt, val dt]
+  description: [narration, description, particulars, transaction details, transaction remarks, remarks, details,
+                transaction description, merchant name, transaction particulars]
+  reference:   [chq ref no, chq ref number, ref no cheque no, cheque no, chq no, cheque number, reference no,
+                reference number, ref no, ref number, utr no, utr, chqno, chq, ref, reference]
+  debit:       [withdrawal amt, withdrawal amount, withdrawal amount inr, withdrawals, withdrawal, debit amount,
+                debit amt, debits, debit, dr amount, amount debited, paid out, dr]
+  credit:      [deposit amt, deposit amount, deposit amount inr, deposits, deposit, credit amount, credit amt,
+                credits, credit, cr amount, amount credited, paid in, cr]
+  amount:      [transaction amount, amount in rs, amount rs, amount inr, amount]
+  dr_cr:       [dr cr, cr dr, debit credit, txn type, type]
+  balance:     [closing balance, available balance, running balance, balance amount, balance, bal]
+  ignore:      [s no, sr no, sl no, serial no, sno]
+
+# A header row needs a date column, an amount column (debit/credit/amount) and at least this many fields in total.
+min_header_fields: 3
+
+# Tried in order on date cells (Excel date cells are used as-is). Two-digit years -> 20xx.
+date_formats: ["%d/%m/%Y", "%d/%m/%y", "%d-%m-%Y", "%d-%m-%y", "%d.%m.%Y", "%d.%m.%y", "%d-%b-%Y", "%d-%b-%y",
+               "%d %b %Y", "%d %b %y", "%d-%B-%Y", "%d %B %Y", "%d %B, %Y", "%d/%b/%Y", "%d/%b/%y", "%Y-%m-%d",
+               "%b %d, %Y", "%d%b%Y", "%d%b%y"]
+
+# Lines that end the transaction table on a page (summary blocks, footers).
+stop_patterns:
+  - "(?i)^\\s*(statement summary|account summary|opening balance|closing balance|total|grand total|dr count|cr count)\\b"
+  - "(?i)end of statement|this is a (computer|system)[- ]generated|^\\s*\\*+\\s*$"
+# Rows whose description matches are not transactions.
+skip_row_patterns:
+  - "(?i)^\\s*(opening|closing|brought forward|b/f|c/f|carried forward)\\b.*balance"
+  - "(?i)^\\s*balance (b/f|c/f|brought|carried)"
+
+# Credit-card statements: a statement is treated as a card statement if at least `min_hits` of these appear.
+card_statement:
+  min_hits: 2
+  patterns: ["credit card statement", "card statement", "minimum amount due", "total amount due", "payment due date",
+             "credit limit", "available credit limit", "card number"]
+  # In a card statement an amount without Cr/Dr is a spend; these descriptions are credits.
+  credit_words: ["payment received", "payment - thank you", "thank you for your payment", "refund", "reversal",
+                 "cashback", "cash back", "credit adjustment", "autopay", "bbps payment received"]
+
+# Bank detection from the statement header text (first ~40 lines are checked first).
+banks:
+  - {name: HDFC Bank,            patterns: ["hdfc bank"]}
+  - {name: ICICI Bank,           patterns: ["icici bank"]}
+  - {name: SBI Card,             patterns: ["sbi card"]}
+  - {name: State Bank of India,  patterns: ["state bank of india", "\\bsbi\\b"]}
+  - {name: Axis Bank,            patterns: ["axis bank"]}
+  - {name: Kotak Mahindra Bank,  patterns: ["kotak mahindra", "\\bkotak\\b"]}
+  - {name: IDFC FIRST Bank,      patterns: ["idfc first"]}
+  - {name: Yes Bank,             patterns: ["yes bank"]}
+  - {name: IndusInd Bank,        patterns: ["indusind"]}
+  - {name: Federal Bank,         patterns: ["federal bank"]}
+  - {name: RBL Bank,             patterns: ["rbl bank"]}
+  - {name: AU Small Finance Bank, patterns: ["au small finance"]}
+  - {name: Bank of Baroda,       patterns: ["bank of baroda"]}
+  - {name: Punjab National Bank, patterns: ["punjab national bank"]}
+  - {name: Canara Bank,          patterns: ["canara bank"]}
+  - {name: Union Bank of India,  patterns: ["union bank of india"]}
+  - {name: Bank of India,        patterns: ["bank of india"]}
+  - {name: Indian Bank,          patterns: ["indian bank"]}
+  - {name: Citibank,             patterns: ["citibank"]}
+  - {name: HSBC,                 patterns: ["\\bhsbc\\b"]}
+  - {name: Standard Chartered,   patterns: ["standard chartered"]}
+  - {name: American Express,     patterns: ["american express"]}
+  - {name: OneCard,              patterns: ["onecard"]}
+
+# Narration understanding (bank account statements).
+narration:
+  # First match decides the payment type of the row. Default: the statement's own type.
+  instrument_rules:
+    - {pattern: "\\bUPI\\b", type: UPI}
+    - {pattern: "\\b(POS|PCD|ECOM|VPS|VIN|ATW|ATM|NWD|EAW|DEBIT CARD|DC INTL|CARD PURCHASE)\\b", type: DEBIT_CARD}
+    - {pattern: "\\b(NEFT|IMPS|RTGS|NACH|ACH|ECS|BIL|BBPS|INB|NETBANKING|NET BANKING|IB FUNDS|FT|TRF|TRANSFER)\\b", type: NETBANKING}
+  # Fixed merchant names for well-known narrations (checked before token extraction).
+  merchant_rules:
+    - {pattern: "\\b(ATW|ATM WDL|ATM CASH|NWD|EAW|CASH WDL|CASH WITHDRAWAL)\\b", merchant: ATM CASH WITHDRAWAL}
+    - {pattern: "\\b(INT\\.?\\s?PD|INTEREST (PAID|CREDIT)|CREDIT INTEREST|SB INT)\\b", merchant: INTEREST}
+    - {pattern: "\\b(SMS CHARGES|ANNUAL FEE|SERVICE CHARGE|GST|DEBIT CARD FEE|AMC)\\b", merchant: BANK CHARGES}
+  # Tokens skipped when picking the counterparty name out of "UPI/DR/412345678901/SWIGGY/ICIC/..." style narrations.
+  stop_tokens: [upi, dr, cr, p2m, p2a, to, from, by, transfer, to transfer, by transfer, payment, pay, collect, req,
+                neft, imps, rtgs, nach, ach, pos, ecom, mb, ib, inb, ft, trf, ref, txn, na, null, sent, received,
+                upi payment, upi collect, mandate, autopay, others, other, ok]
+  # Tokens starting with these are notes, not names ("Payment from Ph", "Sent using Paytm").
+  note_prefixes: [payment, paid, pay to, sent using, sent via, upi intent, collect request, money transfer, txn, ref no]
+  # 4-letter IFSC-style bank codes that appear as separate tokens.
+  bank_codes: [ICIC, HDFC, SBIN, UTIB, KKBK, YESB, PUNB, BARB, CNRB, UBIN, IDFB, INDB, FDRL, RATN, AUBL, CITI,
+               HSBC, SCBL, PYTM, AIRP, JIOP, FINO, IPOS, BKID, IDIB, MAHB, IOBA, UCBA, CBIN, KARB]

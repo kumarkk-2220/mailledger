@@ -1,0 +1,26 @@
+# Labelled set for `make eval-llm`. Replace/extend with (anonymized) samples from your own mailbox
+# for a meaningful comparison. `category` must exist in config/categories.yaml.
+classification:
+  - {text: "debit; UPI; ZOMATO | zomato@hdfcbank | Rs 320 debited to VPA zomato@hdfcbank", category: Food & Dining}
+  - {text: "debit; CREDIT_CARD; BIGBASKET | Rs 1,840 spent at BIGBASKET", category: Groceries}
+  - {text: "debit; UPI; UBER INDIA | uber.rides@axisbank", category: Transport}
+  - {text: "debit; CREDIT_CARD; INDIAN OIL PETROL PUMP", category: Fuel}
+  - {text: "debit; CREDIT_CARD; NETFLIX.COM | subscription", category: Entertainment}
+  - {text: "debit; UPI; APOLLO PHARMACY", category: Health}
+  - {text: "debit; NETBANKING; NEFT to LANDLORD RENT DEC", category: Rent & Housing}
+  - {text: "debit; UPI; BESCOM electricity bill", category: Bills & Utilities}
+  - {text: "credit; NETBANKING; SALARY DEC ACME TECHNOLOGIES", category: Salary}
+  - {text: "debit; UPI; ZERODHA BROKING | zerodha@hdfcbank", category: Investments}
+  - {text: "debit; DEBIT_CARD; ATM CASH WITHDRAWAL MG ROAD", category: Cash Withdrawal}
+  - {text: "debit; CREDIT_CARD; MAKEMYTRIP FLIGHT BLR-DEL", category: Travel}
+  - {text: "debit; UPI; RAMESH STORES | 9876543210@ybl", category: Unassigned}
+
+extraction:
+  - from: alerts@unknownbank.example
+    subject: Account debited
+    body: "Dear Customer, your a/c no. XXXXXX4567 is debited for INR 2,150.75 on 03-Dec-26 by UPI ref 634100000001 (BLINKIT). Avl bal INR 10,000.00"
+    expect: {amount: 2150.75, direction: debit, account_last4: "4567", reference_no: "634100000001"}
+  - from: alerts@unknownbank.example
+    subject: Credit card alert
+    body: "Thank you for using your card ending 9012 for INR 999 at AMAZON on 02/12/2026 21:10."
+    expect: {amount: 999.00, direction: debit, card_last4: "9012"}

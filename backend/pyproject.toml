@@ -1,0 +1,51 @@
+[project]
+name = "mailledger"
+version = "0.1.0"
+description = "Self-hosted expense tracker that reads bank/UPI/card alert emails"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+  "fastapi==0.115.*",
+  "uvicorn[standard]==0.32.*",
+  "sqlalchemy==2.0.*",
+  "alembic==1.14.*",
+  "psycopg[binary]==3.2.*",
+  "pydantic==2.10.*",
+  "email-validator==2.*",
+  "pyyaml>=6",
+  "httpx>=0.27",
+  "imapclient>=3.0",
+  "selectolax>=1.0",
+  "python-dateutil>=2.9",
+  "tzdata",
+  "argon2-cffi>=23",
+  "pyjwt>=2.9",
+  "cryptography>=43",
+  "pyotp>=2.9",
+  "apscheduler==3.10.*",
+  "numpy>=1.26",
+  # statement import (all MIT/BSD): PDFs incl. password-protected, Excel, password-protected Excel
+  "pdfplumber>=0.11",
+  "openpyxl>=3.1",
+  "xlrd>=2.0",
+  "msoffcrypto-tool>=5.4",
+]
+
+[project.optional-dependencies]
+embeddings = ["fastembed>=0.4"]
+dev = ["pytest>=8", "pgserver>=0.1.4", "reportlab>=4", "pypdf>=4"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120

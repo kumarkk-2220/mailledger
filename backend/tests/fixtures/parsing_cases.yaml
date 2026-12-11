@@ -1,0 +1,84 @@
+# Golden parsing cases (anonymized). Add a case whenever a real email is mis-parsed.
+# `expect` keys are compared against the ParsedTxn; `status` is the ExtractResult status.
+# `html: true` sends the body as text/html.
+cases:
+  - id: hdfc_upi_debit
+    from: alerts@hdfcbank.net
+    subject: "❗ You have done a UPI txn. Check details!"
+    date: "Tue, 08 Dec 2026 16:05:11 +0530"
+    body: |
+      Dear Prasanna Kumar,
+
+      Rs.450.00 has been debited from account **1234 to VPA swiggy.stores@icici SWIGGY on 08-12-26. Your UPI transaction reference number is 634212345678.
+
+      If you did not authorize this transaction, please report it immediately.
+    status: parsed
+    expect: {parser_name: hdfc_upi_debit, amount: "450.00", direction: debit, instrument_type: UPI, account_last4: "1234", upi_vpa: swiggy.stores@icici, merchant_raw: SWIGGY, reference_no: "634212345678", bank_name: HDFC Bank, txn_date: "2026-12-08"}
+
+  - id: hdfc_credit_card
+    from: alerts@hdfcbank.bank.in
+    subject: "Alert : Update on your HDFC Bank Credit Card"
+    date: "Mon, 07 Dec 2026 21:14:02 +0530"
+    html: true
+    body: |
+      <html><body><table><tr><td>Dear Customer,</td></tr>
+      <tr><td><p>Rs.2,349.50 is debited from your HDFC Bank Credit Card ending 9876 towards AMAZON PAY INDIA on 07 Dec, 2026 at 21:13:40.</p></td></tr>
+      <tr><td>Authorization code:- 012345</td></tr></table></body></html>
+    status: parsed
+    expect: {parser_name: hdfc_card_debit, amount: "2349.50", direction: debit, instrument_type: CREDIT_CARD, card_last4: "9876", merchant_raw: AMAZON PAY INDIA, txn_date: "2026-12-07"}
+
+  - id: icici_cc
+    from: credit_cards@icicibank.com
+    subject: Transaction alert for your ICICI Bank Credit Card
+    date: "Sun, 06 Dec 2026 13:01:00 +0530"
+    body: |
+      Dear K Prasanna Kumar,
+      Your ICICI Bank Credit Card XX4321 has been used for a transaction of INR 1,200.00 on Dec 06, 2026 at 12:59:31. Info: ZOMATO LTD.
+      The Available Credit Limit on your card is INR 1,48,800.00.
+    status: parsed
+    expect: {parser_name: icici_cc_spent, amount: "1200.00", instrument_type: CREDIT_CARD, card_last4: "4321", merchant_raw: ZOMATO LTD}
+
+  - id: axis_debit_card
+    from: alerts@axisbank.com
+    subject: Debit Card Transaction Alert
+    date: "Sat, 05 Dec 2026 10:20:00 +0530"
+    body: |
+      Dear Prasanna Kumar K,
+      INR 999.00 was spent on your Axis Bank Debit Card no. XX5555 on 05-12-2026 10:18:22 IST at DECATHLON SPORTS. Avl Bal: INR 10,000.00
+    status: parsed
+    expect: {parser_name: axis_card_spent, amount: "999.00", instrument_type: DEBIT_CARD, card_last4: "5555", merchant_raw: DECATHLON SPORTS}
+
+  - id: generic_unknown_format
+    from: alerts@federalbank.co.in
+    subject: Transaction alert
+    date: "Fri, 04 Dec 2026 09:00:00 +0530"
+    body: |
+      Dear Kambaloori Prasanna Kumar,
+      Your A/c XX7788 has been debited with INR 3,000.00 on 04-12-2026 towards NEFT to RENT HOUSE OWNER. Avl Bal INR 52,340.10.
+    status: parsed
+    expect: {parser_name: generic, amount: "3000.00", direction: debit, account_last4: "7788", instrument_type: NETBANKING, balance_after: "52340.10", merchant_raw: "NEFT to RENT HOUSE OWNER"}
+
+  - id: generic_upi_credit_refund
+    from: alerts@yesbank.in
+    subject: Refund credited
+    date: "Thu, 03 Dec 2026 18:00:00 +0530"
+    body: |
+      Dear Customer, Rs 250.00 has been credited to your account XX1111 as refund from FLIPKART. UPI Ref No 123456789012.
+    status: parsed
+    expect: {direction: credit, amount: "250.00", account_last4: "1111", reference_no: "123456789012", is_reversal: true}
+
+  - id: otp_ignored
+    from: alerts@hdfcbank.net
+    subject: OTP for transaction
+    date: "Thu, 03 Dec 2026 18:00:00 +0530"
+    body: |
+      Your OTP for transaction of Rs. 5,000.00 at MERCHANT is 123456. Do not share it with anyone.
+    status: ignored
+
+  - id: statement_ignored
+    from: estatement@icicibank.com
+    subject: Your credit card statement is ready
+    date: "Thu, 03 Dec 2026 18:00:00 +0530"
+    body: |
+      Your statement is ready. Total amount due Rs. 12,000.00. Minimum amount due Rs 600.
+    status: ignored

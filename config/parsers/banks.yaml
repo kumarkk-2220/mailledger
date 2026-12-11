@@ -1,0 +1,69 @@
+# Starter templates for common Indian bank alert formats.
+# AMT = amount with optional thousands separators and decimals.
+templates:
+
+  # ---------------- HDFC ----------------
+  - name: hdfc_upi_debit
+    senders: [hdfcbank.net, hdfcbank.bank.in, hdfcbank.com]
+    patterns:
+      - '(?is)Rs\.?\s*(?P<amount>[\d,]+(?:\.\d{1,2})?)\s+has been debited from (?:your )?(?:account|a/c)\s*(?:no\.?\s*)?[*xX]*(?P<account_last4>\d{4})\s+to VPA\s+(?P<vpa>[\w.\-]+@[\w.\-]+)\s+(?P<merchant>.*?)\s+on\s+(?P<date>\d{1,2}[-/]\d{1,2}[-/]\d{2,4}).*?reference number is\s*(?P<reference_no>\d{6,})'
+    set: {instrument_type: UPI, direction: debit}
+
+  - name: hdfc_upi_credit
+    senders: [hdfcbank.net, hdfcbank.bank.in, hdfcbank.com]
+    patterns:
+      - '(?is)Rs\.?\s*(?P<amount>[\d,]+(?:\.\d{1,2})?)\s+(?:is|has been) successfully credited to (?:your )?(?:account|a/c)\s*[*xX]*(?P<account_last4>\d{4})\s+by VPA\s+(?P<vpa>[\w.\-]+@[\w.\-]+)\s+(?P<merchant>.*?)\s+on\s+(?P<date>\d{1,2}[-/]\d{1,2}[-/]\d{2,4}).*?reference number is\s*(?P<reference_no>\d{6,})'
+    set: {instrument_type: UPI, direction: credit}
+
+  - name: hdfc_card_debit
+    senders: [hdfcbank.net, hdfcbank.bank.in, hdfcbank.com]
+    patterns:
+      - '(?is)Rs\.?\s*(?P<amount>[\d,]+(?:\.\d{1,2})?)\s+(?:has been|is) debited from your HDFC Bank (?P<card_kind>Credit|Debit) Card ending\s*(?P<card_last4>\d{4})\s+(?:towards|at)\s+(?P<merchant>.+?)\s+on\s+(?P<date>\d{1,2}\s+\w{3},?\s+\d{4}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})(?:\s+at\s+(?P<time>\d{1,2}:\d{2}(?::\d{2})?))?'
+    set: {direction: debit}
+
+  # ---------------- ICICI ----------------
+  - name: icici_cc_spent
+    senders: [icicibank.com, icici.bank.in]
+    patterns:
+      - '(?is)ICICI Bank Credit Card\s+[*xX]*(?P<card_last4>\d{4})\s+has been used for a transaction of\s+(?:INR|Rs\.?)\s*(?P<amount>[\d,]+(?:\.\d{1,2})?)\s+on\s+(?P<date>\w{3}\s+\d{1,2},\s+\d{4})\s+at\s+(?P<time>\d{1,2}:\d{2}:\d{2})\.\s*Info:\s*(?P<merchant>[^.]+?)\.'
+    set: {instrument_type: CREDIT_CARD, direction: debit}
+
+  - name: icici_account_debit
+    senders: [icicibank.com, icici.bank.in]
+    patterns:
+      - '(?is)(?:ICICI Bank )?Account\s+[*xX]*(?P<account_last4>\d{3,4})\s+(?:has been|is) debited (?:with|for)\s+(?:INR|Rs\.?)\s*(?P<amount>[\d,]+(?:\.\d{1,2})?)\s+on\s+(?P<date>\d{1,2}-\w{3}-\d{2,4}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})(?:.*?Info[:\s]+(?P<merchant>[^.]+?)\.)?(?:.*?Available Balance is\s+(?:INR|Rs\.?)\s*(?P<balance>[\d,]+(?:\.\d{1,2})?))?'
+    set: {direction: debit}
+
+  # ---------------- SBI ----------------
+  - name: sbi_card_spent
+    senders: [sbicard.com]
+    patterns:
+      - '(?is)Rs\.?\s*(?P<amount>[\d,]+(?:\.\d{1,2})?)\s+spent on your SBI Credit Card ending(?: with)?\s*(?P<card_last4>\d{4})\s+at\s+(?P<merchant>.+?)\s+on\s+(?P<date>\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{1,2}\s+\w{3},?\s+\d{4})'
+    set: {instrument_type: CREDIT_CARD, direction: debit}
+
+  - name: sbi_account_debit
+    senders: [sbi.co.in, sbi.bank.in]
+    patterns:
+      - '(?is)(?:your )?A/c\s*(?:no\.?)?\s*[*xX]*(?P<account_last4>\d{4})\s+(?:has been )?debited (?:by|for)\s+Rs\.?\s*(?P<amount>[\d,]+(?:\.\d{1,2})?)\s+on\s*(?:date\s*)?(?P<date>\d{1,2}\w{3}\d{2,4}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})(?:\s+trf to\s+(?P<merchant>.+?)\s+Refno\s+(?P<reference_no>\d{6,}))?'
+    set: {direction: debit}
+
+  # ---------------- Axis ----------------
+  - name: axis_card_spent
+    senders: [axisbank.com, axis.bank.in]
+    patterns:
+      - '(?is)(?:INR|Rs\.?)\s*(?P<amount>[\d,]+(?:\.\d{1,2})?)\s+(?:was )?spent on (?:your )?(?:Axis Bank )?(?P<card_kind>Credit|Debit) Card no\.?\s*[*xX]*(?P<card_last4>\d{4})\s+on\s+(?P<date>\d{1,2}[-/]\d{1,2}[-/]\d{2,4})(?:\s+(?P<time>\d{1,2}:\d{2}:\d{2}))?\s+(?:IST\s+)?at\s+(?P<merchant>.+?)\.'
+    set: {direction: debit}
+
+  # ---------------- Kotak ----------------
+  - name: kotak_upi_sent
+    senders: [kotak.com, kotak.bank.in]
+    patterns:
+      - '(?is)Sent\s+Rs\.?\s*(?P<amount>[\d,]+(?:\.\d{1,2})?)\s+from Kotak Bank AC\s+[*xX]*(?P<account_last4>\d{4})\s+to\s+(?P<vpa>[\w.\-]+@[\w.\-]+)\s+on\s+(?P<date>\d{1,2}[-/]\d{1,2}[-/]\d{2,4}).*?UPI Ref\s*:?\s*(?P<reference_no>\d{6,})'
+    set: {instrument_type: UPI, direction: debit}
+
+  # ---------------- Google Pay ----------------
+  - name: gpay_paid
+    senders: [googlepay-noreply@google.com]
+    patterns:
+      - '(?is)You paid\s+(?P<merchant>.+?)\s+₹\s*(?P<amount>[\d,]+(?:\.\d{1,2})?).*?(?:UPI transaction ID|UPI Ref(?:erence)? (?:No\.?|ID))\s*:?\s*(?P<reference_no>\d{6,})'
+    set: {instrument_type: UPI, direction: debit, upi_app: Google Pay}

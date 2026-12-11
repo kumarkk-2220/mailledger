@@ -1,0 +1,48 @@
+# Sender allow-list. Only emails whose From address ends with one of these domains
+# (or equals one of the addresses) are downloaded and parsed.
+# `bank` is the institution name stored on the transaction; `kind` helps the parser:
+#   bank | card | upi_app | wallet
+# Indian banks are moving to *.bank.in domains (RBI mandate) - both forms are listed.
+# Add your own entries freely; set `enabled: false` to disable one.
+
+senders:
+  - {domain: hdfcbank.net,            bank: HDFC Bank,            kind: bank}
+  - {domain: hdfcbank.bank.in,        bank: HDFC Bank,            kind: bank}
+  - {domain: hdfcbank.com,            bank: HDFC Bank,            kind: bank}
+  - {domain: icicibank.com,           bank: ICICI Bank,           kind: bank}
+  - {domain: icici.bank.in,           bank: ICICI Bank,           kind: bank}
+  - {domain: sbi.co.in,               bank: State Bank of India,  kind: bank}
+  - {domain: sbi.bank.in,             bank: State Bank of India,  kind: bank}
+  - {domain: sbicard.com,             bank: SBI Card,             kind: card}
+  - {domain: axisbank.com,            bank: Axis Bank,            kind: bank}
+  - {domain: axis.bank.in,            bank: Axis Bank,            kind: bank}
+  - {domain: kotak.com,               bank: Kotak Mahindra Bank,  kind: bank}
+  - {domain: kotak.bank.in,           bank: Kotak Mahindra Bank,  kind: bank}
+  - {domain: idfcfirstbank.com,       bank: IDFC FIRST Bank,      kind: bank}
+  - {domain: idfcfirst.bank.in,       bank: IDFC FIRST Bank,      kind: bank}
+  - {domain: yesbank.in,              bank: Yes Bank,             kind: bank}
+  - {domain: indusind.com,            bank: IndusInd Bank,        kind: bank}
+  - {domain: federalbank.co.in,       bank: Federal Bank,         kind: bank}
+  - {domain: rblbank.com,             bank: RBL Bank,             kind: bank}
+  - {domain: aubank.in,               bank: AU Small Finance Bank, kind: bank}
+  - {domain: bankofbaroda.com,        bank: Bank of Baroda,       kind: bank}
+  - {domain: bankofbaroda.co.in,      bank: Bank of Baroda,       kind: bank}
+  - {domain: pnb.co.in,               bank: Punjab National Bank, kind: bank}
+  - {domain: canarabank.com,          bank: Canara Bank,          kind: bank}
+  - {domain: unionbankofindia.co.in,  bank: Union Bank of India,  kind: bank}
+  - {domain: citibank.co.in,          bank: Citibank,             kind: bank}
+  - {domain: hsbc.co.in,              bank: HSBC,                 kind: bank}
+  - {domain: sc.com,                  bank: Standard Chartered,   kind: bank}
+  - {domain: americanexpress.com,     bank: American Express,     kind: card}
+  - {domain: aexp.com,                bank: American Express,     kind: card}
+  - {domain: getonecard.app,          bank: OneCard,              kind: card}
+  - {address: googlepay-noreply@google.com, bank: Google Pay,     kind: upi_app}
+  - {domain: phonepe.com,             bank: PhonePe,              kind: upi_app}
+  - {domain: paytm.com,               bank: Paytm,                kind: upi_app}
+  - {domain: amazonpay.in,            bank: Amazon Pay,           kind: wallet}
+  - {domain: cred.club,               bank: CRED,                 kind: upi_app}
+  - {domain: mobikwik.com,            bank: MobiKwik,             kind: wallet}
+
+# Set to true to parse mail from ANY sender that matches the subject/body keywords
+# (more coverage, more noise). Recommended false.
+allow_unknown_senders: false

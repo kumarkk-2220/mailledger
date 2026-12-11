@@ -1,0 +1,11 @@
+.env
+secrets/
+backups/
+config/settings.yaml
+**/.venv/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+frontend/dist/
+*.egg-info/
+*.tsbuildinfo

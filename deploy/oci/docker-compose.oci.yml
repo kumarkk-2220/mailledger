@@ -1,0 +1,30 @@
+# Oracle Cloud Always Free profile: one VM.Standard.A1.Flex with 2 OCPU / 12 GB RAM (ARM64).
+#   docker compose -f docker-compose.yml -f deploy/oci/docker-compose.oci.yml up -d --build
+# Memory budget (~7.5 GB of 12 GB): OS+Docker ~1 GB, postgres 1.5, api 0.75, worker 1.0, ollama 3.0, caddy 0.1
+services:
+  postgres:
+    mem_limit: 1536m
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=40
+
+  ollama:
+    mem_limit: 3g
+
+  api:
+    mem_limit: 768m
+
+  worker:
+    mem_limit: 1g
+
+  caddy:
+    mem_limit: 128m   # ports 80/443 come from .env (HTTP_PORT / HTTPS_PORT, set by setup.sh)

@@ -1,0 +1,30 @@
+# Default categories seeded for every new user. Users can add/rename/delete their own in the UI.
+# `hints` are example merchants/keywords given to the LLM (and used as starter rules
+# when `seed_rules: true`). `kind`: expense | income | transfer
+seed_rules: true
+
+categories:
+  - {name: Food & Dining,      kind: expense,  color: "#E8833A", hints: [swiggy, zomato, restaurant, cafe, dominos, mcdonald, kfc, starbucks, eatfit, dunzo]}
+  - {name: Groceries,          kind: expense,  color: "#4C9A2A", hints: [bigbasket, blinkit, zepto, instamart, dmart, more retail, reliance fresh, jiomart, nature basket]}
+  - {name: Shopping,           kind: expense,  color: "#B04A9C", hints: [amazon, flipkart, myntra, ajio, nykaa, meesho, tata cliq, decathlon, ikea]}
+  - {name: Transport,          kind: expense,  color: "#2F7FC1", hints: [uber, ola, rapido, irctc, metro, redbus, fastag, namma yatri]}
+  - {name: Fuel,               kind: expense,  color: "#6B5B95", hints: [indian oil, iocl, hpcl, bharat petroleum, bpcl, shell, petrol, fuel]}
+  - {name: Travel,             kind: expense,  color: "#1A9E9E", hints: [makemytrip, goibibo, indigo, air india, vistara, akasa, cleartrip, booking.com, airbnb, oyo]}
+  - {name: Bills & Utilities,  kind: expense,  color: "#C9A227", hints: [electricity, bescom, tneb, msedcl, water, gas, broadband, airtel, jio, vodafone, vi , act fibernet, bsnl, recharge]}
+  - {name: Rent & Housing,     kind: expense,  color: "#8C564B", hints: [rent, nobroker, maintenance, society, housing]}
+  - {name: Health,             kind: expense,  color: "#D64550", hints: [apollo, pharmeasy, 1mg, netmeds, hospital, clinic, medplus, practo, diagnostics]}
+  - {name: Entertainment,      kind: expense,  color: "#E377C2", hints: [netflix, hotstar, prime video, spotify, bookmyshow, pvr, inox, youtube premium, sonyliv, zee5]}
+  - {name: Education,          kind: expense,  color: "#17BECF", hints: [udemy, coursera, byju, unacademy, school, college, tuition, fees]}
+  - {name: Insurance,          kind: expense,  color: "#7F7F7F", hints: [lic, insurance, policybazaar, hdfc ergo, icici lombard, star health, acko]}
+  - {name: Investments,        kind: transfer, color: "#2CA02C", hints: [zerodha, groww, upstox, mutual fund, sip, nps, ppf, indian clearing corp, bse ltd]}
+  - {name: Loan & EMI,         kind: expense,  color: "#9467BD", hints: [emi, loan, bajaj finance, home loan]}
+  - {name: Credit Card Payment, kind: transfer, color: "#5A6B7B", hints: [credit card payment, cc payment, card bill, bbps, cred]}
+  - {name: Transfers,          kind: transfer, color: "#A0A0A0", hints: [self transfer, own account, neft to self]}
+  - {name: Cash Withdrawal,    kind: expense,  color: "#BCBD22", hints: [atm, cash withdrawal]}
+  - {name: Fees & Charges,     kind: expense,  color: "#B07D62", hints: [bank charges, sms charges, annual fee, late fee, late payment fee, finance charges, service charge, penalty]}
+  - {name: Personal Care,      kind: expense,  color: "#FF9896", hints: [salon, urban company, spa, gym, cult.fit]}
+  - {name: Gifts & Donations,  kind: expense,  color: "#C5B0D5", hints: [donation, charity, temple, gift]}
+  - {name: Salary,             kind: income,   color: "#2E8B57", hints: [salary, payroll, sal credit]}
+  - {name: Refunds & Cashback, kind: income,   color: "#3CB371", hints: [refund, cashback, reversal]}
+  - {name: Interest & Dividends, kind: income, color: "#66CDAA", hints: [interest, dividend, int.pd]}
+  - {name: Other Income,       kind: income,   color: "#8FBC8F", hints: []}

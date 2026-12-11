@@ -1,0 +1,15 @@
+# Copied to config/settings.yaml by setup.sh. Overrides config/defaults.yaml for a 2-core ARM box.
+llm:
+  model: qwen3:1.7b            # switch to qwen3:4b-instruct-2507-q4_K_M if `make eval-llm` shows it's worth the latency
+  timeout_seconds: 180
+  keep_alive: "-1"             # keeps ~1.5-3 GB resident -> memory stays above OCI's 20% idle threshold
+
+categorization:
+  llm:
+    batch_size: 5              # LLM items per 30 s tick - leaves CPU for the API
+
+sync:
+  max_messages_per_run: 1000   # first backfill is spread over a few runs
+
+hosting:
+  keep_model_loaded: true
